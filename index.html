@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17365d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="膜マテバラ">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>CO₂/CH₄ 膜分離計算</title>
+</head>
+<body>
+<header><div><h1>CO₂/CH₄ 膜分離計算</h1><p>供給流量が不明な二成分系のマテリアルバランス</p></div><span id="onlineBadge">オンライン</span></header>
+<main>
+  <section class="card">
+    <h2>入力条件</h2>
+    <div class="grid">
+      <label>Run名<input id="runName" type="text" value="Run-01" autocomplete="off"></label>
+      <label>供給 CO₂組成 xF (%)<input id="xF" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="20"></label>
+      <label>非透過 CO₂組成 xR (%)<input id="xR" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="8"></label>
+      <label>透過 CO₂組成 yP (%)<input id="yP" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="88"></label>
+      <label>非透過流量 R (mL/min)<input id="R" type="number" inputmode="decimal" min="0" step="0.001" value="850"></label>
+    </div>
+    <div id="error" class="error" role="alert"></div>
+    <div class="actions"><button id="calcBtn" class="primary">計算する</button><button id="resetBtn">リセット</button></div>
+  </section>
+
+  <section class="card" id="resultsCard">
+    <div class="section-title"><h2>計算結果</h2><span id="status" class="pill">未計算</span></div>
+    <div class="results">
+      <div><span>供給流量 F</span><strong id="F">--</strong><small>mL/min</small></div>
+      <div><span>透過流量 P</span><strong id="P">--</strong><small>mL/min</small></div>
+      <div><span>Stage cut</span><strong id="stage">--</strong><small>%</small></div>
+      <div><span>CO₂回収率</span><strong id="co2Rec">--</strong><small>%</small></div>
+      <div><span>CH₄ロス率</span><strong id="ch4Loss">--</strong><small>%</small></div>
+      <div><span>非透過CH₄回収率</span><strong id="ch4Rec">--</strong><small>%</small></div>
+      <div class="accent"><span>CO₂/CH₄見掛け分離係数</span><strong id="alpha">--</strong><small>－</small></div>
+    </div>
+    <p class="note">α = (yCO₂/yCH₄) ÷ (xR,CO₂/xR,CH₄)。透過側と非透過側の組成比から求める見掛け値です。</p>
+    <button id="saveBtn" class="primary" disabled>履歴に保存</button>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h2>保存履歴</h2><div><button id="csvBtn">CSV出力</button><button id="clearBtn" class="danger">全削除</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Run</th><th>xF</th><th>xR</th><th>yP</th><th>R</th><th>F</th><th>P</th><th>Stage cut</th><th>CO₂回収</th><th>CH₄ロス</th><th>α</th><th></th></tr></thead><tbody id="historyBody"></tbody></table></div>
+    <p id="emptyHistory" class="empty">保存データはありません。</p>
+  </section>
+
+  <details class="card"><summary>計算式・適用条件</summary><div class="formula"><p><b>供給流量：</b>F = R × (yP − xR) / (yP − xF)</p><p><b>透過流量：</b>P = F − R</p><p><b>Stage cut：</b>P / F</p><p><b>適用条件：</b>CO₂/CH₄二成分系。各流量の温度・圧力基準を統一してください。yPが不明、またはyP = xFの場合、供給流量は一意に求まりません。</p></div></details>
+</main>
+<footer>データは端末内にのみ保存されます。</footer>
+<script src="app.js"></script>
+</body>
+</html>
